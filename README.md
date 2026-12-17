@@ -8,13 +8,17 @@
 
 ---
 
-## Live Screenshots (0 GB Disk, 0% GPU)
+## Voltron-Zero: Concept Renders
 
-| `flappy bird` (0-shot, 1,595 tok, 230 instr, 1,074 B) | `arkanoid` (0-shot, 1,243 tok, 177 instr, 755 B) |
+A local-first, air-gapped microkernel OS with a built-in Voltron language model: isolated processes, zero telemetry, and a boot-to-shell experience that stays on your machine.
+
+| Security & isolation monitor | Dev workspace + hardware telemetry |
 | :---: | :---: |
-| ![Flappy Bird generated on bare-metal CPU](assets/flappy_bird.png) | ![Arkanoid generated on bare-metal CPU](assets/arkanoid.png) |
-| **Ring-0 `#PF` Hardware Trap HUD** | **27-Color Emerald Mandelbrot after 10-tok `PATCH` (~0.3s)** |
-| ![Ring-0 Page Fault diagnostic HUD](assets/ring0_pf_hud.png) | ![Emerald Mandelbrot recovered at 60 Hz](assets/emerald_mandelbrot_patched.png) |
+| ![Voltron-Zero process isolation and zero-telemetry firewall dashboard](assets/voltron_zero_security.jpg) | ![Voltron-Zero code editor, thread utilization and build terminal](assets/voltron_zero_dev.jpg) |
+| **Secure boot console** | **Tiled desktop (offline mode)** |
+| ![Voltron-Zero secure boot sequence](assets/voltron_zero_boot.jpg) | ![Voltron-Zero tiled desktop with file tree, diagnostics and process monitor](assets/voltron_zero_desktop.jpg) |
+
+> These four images are design concept renders, not captures from a running build. The shipping shell is the plain `zero-app>` console described below.
 
 ---
 
