@@ -42,14 +42,15 @@ zero-app> llm def fibonacci(n):     # sampled, T=0.7
 zero-app> llmg import os            # greedy / deterministic
 ```
 
-Measured (`lab/hybrid_r32_metrics.json`, byte-level, 12 MB of Python stdlib, single seed):
+Measured (`lab/runs/hybrid_r32/metrics.json`, byte-level, 12 MB of Python stdlib, single seed):
 hybrid val loss **1.373** nats/byte vs **1.343** for the dense baseline - but the hybrid run got more compute
 (4,616 steps on 2 threads vs 1,925 steps on 1 thread), so this shows the hybrid form *can* match dense here, not that it is
 equally efficient to train.
 
 - Verify: `make test-llm` links the same `llm.asm` into a Linux harness and compares against golden output from the
   **PyTorch hybrid model** (`tests/golden/`): logits agree to ~1e-5 and 60-byte greedy completions are byte-identical.
-- Retrain / re-export: `lab/voltron_lab` is the lab's training code (`python -m voltron_lab.train --linear hybrid --rank 32 --density 0.05`),
+- One-command pipeline: `make llm-all` (export `lab/runs/hybrid_r32/model.pt` -> rebuild kernel -> verify vs PyTorch); `make llm-train MINUTES=24` retrains with the vendored lab code first. The lab repo has the matching `scripts/export_to_os.sh`.
+- Retrain / re-export manually: `lab/voltron_lab` is the lab's training code (`python -m voltron_lab.train --linear hybrid --rank 32 --density 0.05`),
   then `python3 scripts/export_llm.py <model.pt>` and `scripts/make_golden.py`.
 - It is a toy model: output is Python-flavoured text, not working code, and it is unrelated to the MiniCPM engine in `zapp_llm.asm`.
 - The kernel build and the harness tests were run; **booting the `llm` shell command in QEMU has not been tested** (no QEMU in the build sandbox).

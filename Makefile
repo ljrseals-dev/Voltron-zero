@@ -82,7 +82,24 @@ $(BUILD)/demos.o: apps/*.uasm apps160/*.uasm
 $(BUILD)/zapp_ai.o: $(SRC_DIR)/zapp_demos_broken.inc
 $(BUILD)/llm.o: $(SRC_DIR)/llm_weights.bin $(SRC_DIR)/llm_layout.inc
 
-.PHONY: test-llm
+# ---- Voltron-Equation-Lab -> kernel pipeline -----------------------------------
+#   make llm-train [MINUTES=24]  train a hybrid (B + UV^T + S) model with lab/voltron_lab
+#   make llm-export              checkpoint -> src/llm_weights.bin + src/llm_layout.inc + tests/golden
+#   make llm-all                 export, rebuild the kernel, verify llm.asm against PyTorch
+LAB_CKPT ?= lab/runs/hybrid_r32/model.pt
+MINUTES  ?= 24
+LAB_ENV  := PYTHONPATH=lab
+
+.PHONY: llm-train llm-export llm-all test-llm
+llm-train:
+	$(LAB_ENV) python3 -m voltron_lab.train --linear hybrid --rank 32 --density 0.05 --minutes $(MINUTES) --threads 2 --out $(dir $(LAB_CKPT))
+
+llm-export:
+	python3 scripts/export_llm.py $(LAB_CKPT)
+	$(LAB_ENV) python3 scripts/make_golden.py $(LAB_CKPT)
+
+llm-all: llm-export all test-llm
+
 test-llm: $(BUILD)
 	$(NASM) -f elf64 -I$(SRC_DIR)/ $(SRC_DIR)/llm.asm -o $(BUILD)/llm_test.o
 	gcc -no-pie -O1 tests/llm_harness.c $(BUILD)/llm_test.o -o $(BUILD)/llm_harness
